@@ -4,6 +4,22 @@ void main() {
   runApp(const MyApp());
 }
 
+class PracticeSession {
+  final String id;
+  final int durationSeconds;
+  final DateTime date;
+  final String? category;
+  final String? notes;
+
+  PracticeSession({
+    required this.id,
+    required this.durationSeconds,
+    required this.date,
+    this.category,
+    this.notes,
+  });
+}
+
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
