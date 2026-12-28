@@ -46,6 +46,20 @@ void main() {
       expect(await repository.getAll(), [session]);
     });
 
+    test('inserts and reads back with category and notes', () async {
+      final session = PracticeSession(
+        durationSeconds: 3600,
+        startTime: DateTime.now(),
+        category: "Scales",
+        notes: "Practiced major scales",
+        id: "1"
+      );
+
+      await repository.insert(session);
+
+      expect(await repository.getAll(), [session]);
+    });
+
     test('insert older, then newer session, returns in correct order', () async {
       final olderSession = PracticeSession(
         durationSeconds: 1800,
