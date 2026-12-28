@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:piano_tracker/data/database.dart';
@@ -29,15 +27,7 @@ void main() {
   tearDown(() async => db.close());
 
   group('SessionRepository', () {
-    late String source;
 
-    setUpAll(() {
-      source = File('lib/data/session_repository.dart').readAsStringSync();
-    });
-
-    test('declares the SessionRepository class', () {
-      expect(source, contains('class SessionRepository'));
-    });
 
     test('empty database returns empty list', () async {
       final sessions = await repository.getAll();
@@ -92,10 +82,5 @@ void main() {
       expect(await repository.getAll(), [session2]);
     });
 
-
-
-    test('uses asynchronous repository operations', () {
-      expect(source, contains('Future'));
-    });
   });
 }
