@@ -7,7 +7,7 @@ class SessionRepository {
   final Database _db;
 
   Future<void> insert(PracticeSession session) async {
-   await _db.insert('practice_sessions', {
+    await _db.insert('practice_sessions', {
       'id': session.id,
       'duration_seconds': session.durationSeconds,
       'start_time': session.startTime.toUtc().toIso8601String(),
@@ -17,7 +17,7 @@ class SessionRepository {
   }
 
   Future<List<PracticeSession>> getAll() async {
-    return (await _db.query('practice_sessions',  orderBy: "start_time DESC"))
+    return (await _db.query('practice_sessions', orderBy: "start_time DESC"))
         .map(
           (row) => PracticeSession(
             id: row['id'] as String,

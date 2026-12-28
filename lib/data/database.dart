@@ -20,15 +20,7 @@ class AppDatabase {
       path,
       version: _databaseVersion,
       onCreate: (db, version) async {
-        await db.execute('''
-          CREATE TABLE practice_sessions (
-            id TEXT PRIMARY KEY,
-            duration_seconds INTEGER NOT NULL,
-            start_time TEXT NOT NULL,
-            category TEXT,
-            notes TEXT
-          );
-        ''');
+        await createSchema(db, version);
       },
     );
     _database = opened;
@@ -38,5 +30,15 @@ class AppDatabase {
   Future<void> close() async {
     await _database?.close();
     _database = null;
+  }
+
+  static Future<void> createSchema(Database db, int version) async {
+    await db.execute('''          CREATE TABLE practice_sessions (
+              id TEXT PRIMARY KEY,
+              duration_seconds INTEGER NOT NULL,
+              start_time TEXT NOT NULL,
+              category TEXT,
+              notes TEXT
+            );''');
   }
 }

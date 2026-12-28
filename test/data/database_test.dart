@@ -1,25 +1,25 @@
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:path/path.dart';
 import 'package:piano_tracker/data/database.dart';
-import 'package:piano_tracker/data/session_repository.dart';
 
 void main() {
-  TestWidgetsFlutterBinding.ensureInitialized();
-  setUpAll(() {
-    sqfliteFfiInit();
-    databaseFactory = databaseFactoryFfi;
-  });
+  late Database db;
+
+  setUpAll(() => sqfliteFfiInit());
 
   setUp(() async {
-    final path = join(await getDatabasesPath(), 'piano_tracker.db');
-    await deleteDatabase(path);
+    db = await databaseFactoryFfi.openDatabase(
+      inMemoryDatabasePath,
+      options: OpenDatabaseOptions(
+        version: 1,
+        onCreate: AppDatabase.createSchema,
+      ),
+    );
   });
 
-  test('creates the database and tables correctly', () async {
-    final db = await AppDatabase.instance.database;
-    final sessionRepository = SessionRepository(db);
+  tearDown(() async => db.close());
 
+  test('creates the database and tables correctly', () async {
     final result = await db.rawQuery(
       "SELECT name FROM sqlite_master WHERE type='table' AND name='practice_sessions';",
     );
@@ -34,7 +34,5 @@ void main() {
     expect(columnNames.contains('start_time'), true);
     expect(columnNames.contains('category'), true);
     expect(columnNames.contains('notes'), true);
-
-    await AppDatabase.instance.close();
   });
 }
