@@ -13,9 +13,8 @@ class PracticeSession {
     this.notes,
   });
 
+  //override equality operator and hashCode
 
-//override equality operator and hashCode
-  
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
@@ -30,12 +29,6 @@ class PracticeSession {
 
   @override
   int get hashCode {
-    return Object.hash(
-      id,
-      durationSeconds,
-      startTime,
-      category,
-      notes,
-    );
+    return Object.hash(id, durationSeconds, startTime, category, notes);
   }
 }
