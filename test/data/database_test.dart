@@ -2,6 +2,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart';
 import 'package:piano_tracker/data/database.dart';
+import 'package:piano_tracker/data/session_repository.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -17,6 +18,7 @@ void main() {
 
   test('creates the database and tables correctly', () async {
     final db = await AppDatabase.instance.database;
+    final sessionRepository = SessionRepository(db);
 
     final result = await db.rawQuery(
       "SELECT name FROM sqlite_master WHERE type='table' AND name='practice_sessions';",
