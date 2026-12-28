@@ -3,11 +3,12 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:piano_tracker/ui/screens/practice_list_screen.dart';
 
-import 'package:piano_tracker/main.dart';
 import 'package:piano_tracker/models/practice_session.dart';
 
 void main() {
-  testWidgets('PracticeListView displays practice sessions', (WidgetTester tester) async {
+  testWidgets('PracticeListView displays practice sessions', (
+    WidgetTester tester,
+  ) async {
     // Create mock practice sessions
     final mockSessions = [
       PracticeSession(
@@ -27,14 +28,17 @@ void main() {
     ];
 
     // Build the PracticeListView widget with mock sessions
-    await tester.pumpWidget(MaterialApp(
-      home: PracticeListView(sessions: mockSessions),
-    ));
+    await tester.pumpWidget(
+      MaterialApp(home: PracticeListView(sessions: mockSessions)),
+    );
 
     // Verify that the practice sessions are displayed correctly
     expect(find.text('Scales'), findsOneWidget);
     expect(find.text('Repertoire'), findsOneWidget);
     expect(find.textContaining('Major scales'), findsOneWidget);
     expect(find.textContaining('Moonlight Sonata'), findsOneWidget);
+    expect(find.textContaining('Practice Sessions'), findsOneWidget);
+    expect(find.textContaining('30:00'), findsOneWidget);
+    expect(find.textContaining('40:00'), findsOneWidget);
   });
 }
