@@ -6,6 +6,19 @@ import 'package:piano_tracker/ui/screens/practice_list_screen.dart';
 import 'package:piano_tracker/models/practice_session.dart';
 
 void main() {
+  testWidgets('PracticeListView displays a friendly empty state', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: PracticeListView(sessions: [])),
+    );
+
+    expect(
+      find.text('No practice sessions yet. Add one to get started!'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('PracticeListView displays practice sessions', (
     WidgetTester tester,
   ) async {
