@@ -29,4 +29,26 @@ class SessionRepository {
         )
         .toList();
   }
+
+  Future<int> update(PracticeSession session) async {
+    return await _db.update(
+      'practice_sessions',
+      {
+        'duration_seconds': session.durationSeconds,
+        'start_time': session.startTime.toUtc().toIso8601String(),
+        'category': session.category,
+        'notes': session.notes,
+      },
+      where: 'id = ?',
+      whereArgs: [session.id],
+    );
+  }
+
+  Future<int> delete(String id) async {
+    return await _db.delete(
+      'practice_sessions',
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
 }

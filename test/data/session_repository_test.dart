@@ -96,5 +96,56 @@ void main() {
       expect(await repository.getAll(), [session2]);
     });
 
+    test('updates existing session', () async {
+      final session = PracticeSession(
+        durationSeconds: 1800,
+        startTime: DateTime.now().subtract(const Duration(days: 1)),
+        id: "1"
+      );
+
+      await repository.insert(session);
+
+      final updatedSession = PracticeSession(
+        durationSeconds: 3600,
+        startTime: DateTime.now(),
+        id: "1"
+      );
+
+      await repository.update(updatedSession);
+
+      expect(await repository.getAll(), [updatedSession]);
+    });
+
+    test('deletes existing session', () async {
+      final session = PracticeSession(
+        durationSeconds: 1800,
+        startTime: DateTime.now().subtract(const Duration(days: 1)),
+        id: "1"
+      );
+
+      await repository.insert(session);
+
+      await repository.delete(session.id);
+
+      expect(await repository.getAll(), isEmpty);
+    });
+
+    test('deletes non-existing session does not throw', () async {
+      await repository.delete("non-existing-id");
+      expect(await repository.getAll(), isEmpty);
+    });
+
+    test('updates non-existing session does not throw', () async {
+      final session = PracticeSession(
+        durationSeconds: 1800,
+        startTime: DateTime.now().subtract(const Duration(days: 1)),
+        id: "1"
+      );
+
+      await repository.update(session);
+
+      expect(await repository.getAll(), isEmpty);
+    });
+
   });
 }
