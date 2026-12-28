@@ -6,6 +6,25 @@ import 'package:piano_tracker/ui/screens/practice_list_screen.dart';
 import 'package:piano_tracker/models/practice_session.dart';
 
 void main() {
+  testWidgets('floating action button calls onAddSession', (
+    WidgetTester tester,
+  ) async {
+    var addSessionCalled = false;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: PracticeListView(
+          sessions: const [],
+          onAddSession: () => addSessionCalled = true,
+        ),
+      ),
+    );
+
+    await tester.tap(find.byType(FloatingActionButton));
+
+    expect(addSessionCalled, isTrue);
+  });
+
   testWidgets('PracticeListView displays a friendly empty state', (
     WidgetTester tester,
   ) async {
