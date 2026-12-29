@@ -73,4 +73,55 @@ void main() {
     expect(find.textContaining('30:00'), findsOneWidget);
     expect(find.textContaining('40:00'), findsOneWidget);
   });
+
+  group('deleting a session', () {
+    final sessions = [
+      PracticeSession(
+        id: 'first',
+        durationSeconds: 1800,
+        startTime: DateTime(2026, 12, 26, 10),
+      ),
+      PracticeSession(
+        id: 'second',
+        durationSeconds: 2400,
+        startTime: DateTime(2026, 12, 25, 10),
+      ),
+    ];
+
+    
+    Future<List<PracticeSession>> deleteSecondAndTap(
+      WidgetTester tester,
+      String dialogButton,
+    ) async {
+      final deleted = <PracticeSession>[];
+      await tester.pumpWidget(
+        MaterialApp(
+          home: PracticeListView(
+            sessions: sessions,
+            onDeleteSession: deleted.add,
+          ),
+        ),
+      );
+
+      await tester.tap(find.byTooltip('Delete session').at(1));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(TextButton, dialogButton));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(AlertDialog), findsNothing);
+      return deleted;
+    }
+
+    testWidgets('confirming deletes only the chosen session', (tester) async {
+      final deleted = await deleteSecondAndTap(tester, 'Delete');
+
+      expect(deleted, [sessions[1]]);
+    });
+
+    testWidgets('cancelling deletes nothing', (tester) async {
+      final deleted = await deleteSecondAndTap(tester, 'Cancel');
+
+      expect(deleted, isEmpty);
+    });
+  });
 }
