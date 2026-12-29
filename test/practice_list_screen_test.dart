@@ -38,6 +38,31 @@ void main() {
     );
   });
 
+  testWidgets('tapping a session calls onEditSession with that session', (
+    WidgetTester tester,
+  ) async {
+    final session = PracticeSession(
+      id: 'edit-me',
+      durationSeconds: 1800,
+      startTime: DateTime(2026, 12, 25, 17, 30),
+      category: 'Scales',
+    );
+    PracticeSession? editedSession;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: PracticeListView(
+          sessions: [session],
+          onEditSession: (value) => editedSession = value,
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Scales'));
+
+    expect(editedSession, session);
+  });
+
   testWidgets('PracticeListView displays practice sessions', (
     WidgetTester tester,
   ) async {
@@ -88,7 +113,6 @@ void main() {
       ),
     ];
 
-    
     Future<List<PracticeSession>> deleteSecondAndTap(
       WidgetTester tester,
       String dialogButton,

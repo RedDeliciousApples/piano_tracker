@@ -18,6 +18,7 @@ class _SessionsScreenState extends State<SessionsScreen> {
 
   @override
   void initState() {
+    //if not null, prefill and set title to "edit session"
     super.initState();
     _sessions = widget.repository.getAll();
   }
@@ -58,6 +59,29 @@ class _SessionsScreenState extends State<SessionsScreen> {
     }
   }
 
+  Future<void> _editSession(PracticeSession currentSession) async {
+    try {
+      final session = await Navigator.push<PracticeSession>(
+        context,
+        MaterialPageRoute(
+          builder: (_) => AddSessionScreen(session: currentSession),
+        ),
+      );
+      if (!mounted || session == null) return;
+
+      await widget.repository.update(session);
+      if (!mounted) return;
+
+      setState(() {
+        _sessions = widget.repository.getAll();
+      });
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Error editing session: $e')));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return FutureBuilder<List<PracticeSession>>(
@@ -76,6 +100,9 @@ class _SessionsScreenState extends State<SessionsScreen> {
         return PracticeListView(
           sessions: snapshot.data ?? const [],
           onAddSession: _addSession,
+          onEditSession: (session) {
+            _editSession(session);
+          },
           onDeleteSession: (session) {
             _deleteSession(session);
           },
@@ -88,12 +115,14 @@ class _SessionsScreenState extends State<SessionsScreen> {
 class PracticeListView extends StatelessWidget {
   final List<PracticeSession> sessions;
   final VoidCallback? onAddSession;
+  final ValueChanged<PracticeSession>? onEditSession;
   final void Function(PracticeSession)? onDeleteSession;
 
   const PracticeListView({
     super.key,
     required this.sessions,
     this.onAddSession,
+    this.onEditSession,
     this.onDeleteSession,
   });
 
@@ -136,6 +165,9 @@ class PracticeListView extends StatelessWidget {
               itemBuilder: (context, index) {
                 final session = sessions[index];
                 return ListTile(
+                  onTap: onEditSession == null
+                      ? null
+                      : () => onEditSession!(session),
                   title: Text(session.category ?? 'Practice session'),
                   subtitle: Text(
                     '${formatDuration(session.durationSeconds)}'

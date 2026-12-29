@@ -3,7 +3,8 @@ import 'package:piano_tracker/models/practice_session.dart';
 import 'package:uuid/uuid.dart';
 class AddSessionScreen extends StatefulWidget {
 
-  const AddSessionScreen({super.key});
+  final PracticeSession? session;
+  const AddSessionScreen({super.key, this.session});
 
   @override
   State<AddSessionScreen> createState() => _AddSessionScreenState();
@@ -14,6 +15,18 @@ class _AddSessionScreenState extends State<AddSessionScreen> {
   final _durationController = TextEditingController();
   final _categoryController = TextEditingController();
   final _notesController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+
+    final session = widget.session;
+    if (session == null) return; // if adding leave the fields empty
+
+    _durationController.text = (session.durationSeconds ~/ 60).toString();
+    _categoryController.text = session.category ?? '';
+    _notesController.text = session.notes ?? '';
+  }
 
   @override
   void dispose() {
@@ -32,11 +45,11 @@ class _AddSessionScreenState extends State<AddSessionScreen> {
     final category = _categoryController.text.trim();
     final notes = _notesController.text.trim();
     final session = PracticeSession(
-      startTime: DateTime.now(),
+      startTime: widget.session?.startTime ?? DateTime.now(),
       durationSeconds: minutes * 60,
       category: category.isEmpty ? null : category,
       notes: notes.isEmpty ? null : notes,
-      id: uuid.v4(), // generate a unique ID for the session
+      id: widget.session?.id ?? uuid.v4(), // generate a unique ID for the session
     );
 
     Navigator.pop(context, session);
@@ -45,7 +58,7 @@ class _AddSessionScreenState extends State<AddSessionScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Add session')),
+      appBar: AppBar(title: Text(widget.session == null ? 'Add session' : 'Edit session')),
       body: Form(
         key: _formKey,
         child: ListView(
