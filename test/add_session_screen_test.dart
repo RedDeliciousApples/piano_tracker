@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:piano_tracker/services/practice_timer.dart';
 import 'package:piano_tracker/models/practice_session.dart';
 import 'package:piano_tracker/ui/screens/add_session_screen.dart';
 
