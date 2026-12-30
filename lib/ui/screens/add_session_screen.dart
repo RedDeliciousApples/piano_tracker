@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:piano_tracker/models/practice_session.dart';
 import 'package:uuid/uuid.dart';
-class AddSessionScreen extends StatefulWidget {
 
+class AddSessionScreen extends StatefulWidget {
   final PracticeSession? session;
   const AddSessionScreen({super.key, this.session});
 
@@ -36,6 +36,13 @@ class _AddSessionScreenState extends State<AddSessionScreen> {
     super.dispose();
   }
 
+  /// True when editing and the duration field still shows the prefilled value.
+  /// The field holds whole minutes, so the original seconds must be kept.
+  bool _isDurationUnchanged(int minutes) {
+    final original = widget.session;
+    return original != null && minutes == original.durationSeconds ~/ 60;
+  }
+
   void _saveSession() {
     if (!_formKey.currentState!.validate()) return;
 
@@ -46,10 +53,14 @@ class _AddSessionScreenState extends State<AddSessionScreen> {
     final notes = _notesController.text.trim();
     final session = PracticeSession(
       startTime: widget.session?.startTime ?? DateTime.now(),
-      durationSeconds: minutes * 60,
+      durationSeconds: _isDurationUnchanged(minutes)
+          ? widget.session!.durationSeconds
+          : minutes * 60,
       category: category.isEmpty ? null : category,
       notes: notes.isEmpty ? null : notes,
-      id: widget.session?.id ?? uuid.v4(), // generate a unique ID for the session
+      id:
+          widget.session?.id ??
+          uuid.v4(), // generate a unique ID for the session
     );
 
     Navigator.pop(context, session);
@@ -58,7 +69,9 @@ class _AddSessionScreenState extends State<AddSessionScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(widget.session == null ? 'Add session' : 'Edit session')),
+      appBar: AppBar(
+        title: Text(widget.session == null ? 'Add session' : 'Edit session'),
+      ),
       body: Form(
         key: _formKey,
         child: ListView(
@@ -66,11 +79,16 @@ class _AddSessionScreenState extends State<AddSessionScreen> {
           children: [
             TextFormField(
               controller: _durationController,
-              decoration: const InputDecoration(labelText: 'Duration (minutes)'),
+              decoration: const InputDecoration(
+                labelText: 'Duration (minutes)',
+              ),
               keyboardType: TextInputType.number,
               validator: (value) {
                 final minutes = int.tryParse(value?.trim() ?? '');
-                if (minutes == null || minutes <= 0) {
+                // A session under a minute prefills as 0, which is valid
+                // as long as the user leaves it alone.
+                if (minutes == null ||
+                    (minutes <= 0 && !_isDurationUnchanged(minutes))) {
                   return 'Enter a positive number of minutes';
                 }
                 return null;
@@ -86,10 +104,7 @@ class _AddSessionScreenState extends State<AddSessionScreen> {
               maxLines: 3,
             ),
             const SizedBox(height: 16),
-            FilledButton(
-              onPressed: _saveSession,
-              child: const Text('Save'),
-            ),
+            FilledButton(onPressed: _saveSession, child: const Text('Save')),
           ],
         ),
       ),

@@ -18,7 +18,6 @@ class _SessionsScreenState extends State<SessionsScreen> {
 
   @override
   void initState() {
-    //if not null, prefill and set title to "edit session"
     super.initState();
     _sessions = widget.repository.getAll();
   }
@@ -87,7 +86,9 @@ class _SessionsScreenState extends State<SessionsScreen> {
     return FutureBuilder<List<PracticeSession>>(
       future: _sessions,
       builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
+        // Only on first load; reloads keep showing the previous list.
+        if (snapshot.connectionState == ConnectionState.waiting &&
+            !snapshot.hasData) {
           return const Scaffold(
             body: Center(child: CircularProgressIndicator()),
           );
